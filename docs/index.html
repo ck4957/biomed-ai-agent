@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biomedical Target &amp; Trial Research Agent</title>
+  <meta name="description" content="Zero-framework Python biomedical research agent with local Qwen3-4B MLX inference, Hybrid Vector DB + BM25 RRF RAG, Pydantic v2 tool validation, verbatim citation grounding, and reliability evals." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar (Streamlit-style configuration & presets) -->
+    <aside class="sidebar">
+      <div>
+        <h2 class="sidebar-title">Local Qwen (MLX) · Mock Server</h2>
+        <p class="sidebar-caption">
+          Interactive portfolio sandbox replaying authentic traces captured on Apple Silicon MLX alongside a live in-browser Hybrid Vector DB.
+        </p>
+      </div>
+
+      <div class="status-box" id="index-status-pill">
+        Loading captured traces &amp; vector index…
+      </div>
+
+      <div>
+        <label class="sidebar-label" for="preset-select">Captured Showcase Preset</label>
+        <select id="preset-select"></select>
+      </div>
+
+      <div>
+        <label class="sidebar-label" for="speed-select">Trace Replay Speed</label>
+        <select id="speed-select">
+          <option value="0.35">Fast Replay (Recommended)</option>
+          <option value="1">Realistic Step-by-Step</option>
+          <option value="0">Instant</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="sidebar-label">Captured Model</label>
+        <input type="text" id="model-readonly" value="mlx-community/Qwen3-4B-Instruct-2507-4bit" readonly style="background:#f3f4f6;color:#4b5563;font-family:var(--mono);font-size:11.5px;" />
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Wired Biomedical Tools (No Keys)</div>
+        <ul class="tool-list">
+          <li><code>search_clinical_trials</code> <span>ClinicalTrials.gov v2</span></li>
+          <li><code>search_pubmed</code> <span>NCBI E-utilities</span></li>
+          <li><code>get_drug_safety_label</code> <span>OpenFDA Drug API</span></li>
+          <li><code>search_chembl_target</code> <span>EBI ChEMBL REST</span></li>
+          <li><code>search_biomed_knowledge_base</code> <span>Hybrid Vector DB</span></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        Zero frameworks · Zero frontier API keys · 100% verbatim citation grounding.
+      </div>
+    </aside>
+
+    <!-- Right Main Panel -->
+    <main class="main">
+      <header class="page-header">
+        <h1>Biomedical Target &amp; Trial Research Agent</h1>
+        <p class="page-subtitle">
+          Zero-framework Python tool-calling agent · Local Qwen (MLX) · Hybrid Vector DB + BM25 RAG · Pydantic v2 validation · Verbatim NCT / PMID / ChEMBL citation grounding
+        </p>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="agent" role="tab">Research Agent</button>
+        <button class="tab-btn" data-tab="rag" role="tab">Hybrid RAG &amp; Vector DB</button>
+        <button class="tab-btn" data-tab="evals" role="tab">Reliability Evals</button>
+        <button class="tab-btn" data-tab="architecture" role="tab">Architecture &amp; Demo</button>
+      </nav>
+
+      <!-- TAB 1: RESEARCH AGENT -->
+      <section id="tab-agent" class="tab-panel active">
+        <div class="field-group">
+          <label class="field-label" for="question-input">Research Question (pick a sidebar preset or enter a custom query)</label>
+          <textarea id="question-input" rows="3"></textarea>
+        </div>
+
+        <div class="row">
+          <button class="btn btn-primary" id="run-agent-btn">Run Research Agent</button>
+          <span class="muted-mono" id="mode-indicator"></span>
+        </div>
+
+        <div id="agent-status-area"></div>
+
+        <!-- Execution Trace -->
+        <div id="trace-section" style="display: none;">
+          <h2 class="section-title">Execution Trace</h2>
+          <p class="section-caption">Expand any step to inspect Pydantic-validated arguments and raw tool payloads.</p>
+          <div id="trace-container"></div>
+        </div>
+
+        <!-- Metrics Strip -->
+        <div class="metrics-row" id="agent-metrics" style="display: none;">
+          <div>
+            <div class="metric-label">Reasoning Steps</div>
+            <div class="metric-value" id="m-steps">—</div>
+            <div class="metric-delta" id="m-model">Local Qwen3-4B</div>
+          </div>
+          <div>
+            <div class="metric-label">Tool Calls</div>
+            <div class="metric-value" id="m-tools">—</div>
+            <div class="metric-delta">Pydantic v2 validated</div>
+          </div>
+          <div>
+            <div class="metric-label">Citation Grounding</div>
+            <div class="metric-value" id="m-grounding">—</div>
+            <div class="metric-delta ok" id="m-grounding-sub">—</div>
+          </div>
+          <div>
+            <div class="metric-label">Total Latency</div>
+            <div class="metric-value" id="m-latency">—</div>
+            <div class="metric-delta">Captured live run</div>
+          </div>
+        </div>
+
+        <div id="grounding-banner"></div>
+
+        <!-- Research Synthesis -->
+        <div id="synthesis-section" style="display: none;">
+          <h2 class="section-title">Research Synthesis</h2>
+          <div class="synthesis" id="synthesis-output"></div>
+
+          <details class="expander" open style="margin-top: 18px;">
+            <summary>
+              <strong id="citations-heading">Verified Primary Citations</strong>
+              <span class="muted-mono">verbatim match</span>
+            </summary>
+            <div class="expander-body">
+              <ul class="citation-list" id="citation-list"></ul>
+            </div>
+          </details>
+
+          <h2 class="section-title">Export Brief</h2>
+          <div class="export-grid">
+            <button class="btn" id="export-md-btn" disabled>Download Markdown Brief (.md)</button>
+            <button class="btn" id="export-json-btn" disabled>Download Full JSON Trace (.json)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIVE IN-BROWSER HYBRID RAG & VECTOR DB -->
+      <section id="tab-rag" class="tab-panel">
+        <p class="section-caption" style="margin-top: 0;">
+          Live in-browser mirror of the local <strong>SQLite + NumPy Vector Database</strong>: computes 256d L2-normalized dense cosine similarity, Okapi BM25, Reciprocal Rank Fusion (k=60), and cross-feature reranking on any query.
+        </p>
+
+        <div class="metrics-row" style="margin-top: 8px;">
+          <div>
+            <div class="metric-label">Indexed Documents</div>
+            <div class="metric-value" id="rag-stat-docs">—</div>
+            <div class="metric-delta">Curated neuro &amp; onco</div>
+          </div>
+          <div>
+            <div class="metric-label">Indexed Chunks</div>
+            <div class="metric-value" id="rag-stat-chunks">—</div>
+            <div class="metric-delta">Sentence overlap</div>
+          </div>
+          <div>
+            <div class="metric-label">Vector Dimension</div>
+            <div class="metric-value" id="rag-stat-dim">256d</div>
+            <div class="metric-delta">L2-normalized float32</div>
+          </div>
+          <div>
+            <div class="metric-label">Fusion Engine</div>
+            <div class="metric-value" style="font-size: 22px; padding-top: 4px;">Hybrid RRF</div>
+            <div class="metric-delta">Cosine + BM25 + Rerank</div>
+          </div>
+        </div>
+
+        <div class="sample-queries" id="rag-quick-queries">
+          <button class="sample-btn" data-q="Xcopri rapid dose escalation eosinophilia rash safety">Xcopri titration &amp; DRESS</button>
+          <button class="sample-btn" data-q="Nav1.1 inhibitory interneuron Dravet antisense STK-001">Nav1.1 / SCN1A Dravet</button>
+          <button class="sample-btn" data-q="amyloid antibody brain swelling ApoE4 MRI boxed warning">Lecanemab ARIA-E MRI</button>
+          <button class="sample-btn" data-q="KRAS G12C covalent switch-II acquired resistance MET">KRAS G12C resistance</button>
+          <button class="sample-btn" data-q="Enhertu Grade 1 pneumonitis corticosteroid discontinuation">T-DXd ILD protocol</button>
+          <button class="sample-btn" data-q="CHEMBL1075104 Rab10 kinase inhibitor Parkinson">CHEMBL1075104 / LRRK2</button>
+        </div>
+
+        <div class="grid-rag-controls">
+          <div>
+            <label class="field-label" for="rag-query-input">Semantic / Hybrid Query</label>
+            <input type="text" id="rag-query-input" value="Xcopri rapid dose escalation eosinophilia rash safety" />
+          </div>
+          <div>
+            <label class="field-label" for="rag-mode-select">Retrieval Mode</label>
+            <select id="rag-mode-select">
+              <option value="hybrid">hybrid (RRF + rerank)</option>
+              <option value="vector">vector (256d cosine)</option>
+              <option value="bm25">bm25 (lexical)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="rag-domain-select">Domain Filter</label>
+            <select id="rag-domain-select">
+              <option value="all">all</option>
+              <option value="neuroscience">neuroscience</option>
+              <option value="oncology">oncology</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="rag-search-btn">Search</button>
+        </div>
+
+        <div class="muted-mono" id="rag-results-meta" style="margin-bottom: 6px;"></div>
+        <div class="axes-row" id="concept-heatmap"></div>
+        <div id="rag-results-list"></div>
+
+        <details class="expander" style="margin-top: 18px;">
+          <summary>
+            <strong>Ingest Custom Biomedical Document (In-Browser Session)</strong>
+            <span class="muted-mono">chunk, embed &amp; index</span>
+          </summary>
+          <div class="expander-body">
+            <div class="row" style="margin-bottom: 10px;">
+              <input type="text" id="ingest-title" placeholder="Document Title (e.g., Suzetrigine Nav1.8 Phase 3)" style="flex: 2; min-width: 200px;" />
+              <select id="ingest-domain" style="flex: 1; min-width: 130px;">
+                <option value="neuroscience">neuroscience</option>
+                <option value="oncology">oncology</option>
+              </select>
+              <input type="text" id="ingest-cid" placeholder="Citation ID (e.g., NCT05558410)" style="flex: 1; min-width: 140px;" />
+            </div>
+            <textarea id="ingest-text" rows="3" placeholder="Paste an abstract, clinical guideline excerpt, or assay note to embed into the live vector store..."></textarea>
+            <div class="row" style="margin-top: 10px;">
+              <button class="btn" id="ingest-btn">Chunk, Embed &amp; Upsert</button>
+              <span class="muted-mono" id="ingest-status"></span>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- TAB 3: RELIABILITY EVALS -->
+      <section id="tab-evals" class="tab-panel">
+        <p class="section-caption" style="margin-top: 0;">
+          Deterministic reliability metrics from the <code>pytest</code> evaluation harness and Hybrid RAG retrieval ablation suite.
+        </p>
+
+        <div class="metrics-row" id="eval-kpi-row" style="margin-top: 8px;"></div>
+
+        <h2 class="section-title">Hybrid RAG Retrieval Ablation</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Retrieval Strategy</th>
+                <th>Recall@1</th>
+                <th>Recall@3</th>
+                <th>MRR@3</th>
+                <th>Queries</th>
+              </tr>
+            </thead>
+            <tbody id="rag-ablation-table"></tbody>
+          </table>
+        </div>
+
+        <h2 class="section-title">Captured Live Preset Reliability Breakdown</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Preset Case</th>
+                <th>Domain</th>
+                <th>Steps</th>
+                <th>Tools Called</th>
+                <th>Citation Grounding</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="eval-preset-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: ARCHITECTURE & DEMO -->
+      <section id="tab-architecture" class="tab-panel">
+        <h2 class="section-title" style="margin-top: 0;">End-to-End Execution Demo</h2>
+        <p class="section-caption">Recorded workflow showing local Qwen3-4B tool calling, Hybrid RAG retrieval, verbatim citation grounding, and structured brief output.</p>
+        <img class="gif-frame" src="assets/biomed-agent-demo.gif" alt="Biomedical Research Agent end-to-end demo" />
+
+        <h2 class="section-title">System Architecture</h2>
+        <div class="arch-grid">
+          <div class="arch-box">
+            <div class="arch-step">01 · LLM</div>
+            <strong>Local Qwen3-4B (MLX)</strong>
+            <p>Apple Silicon OpenAI-compatible server with native + XML tool call parsing.</p>
+          </div>
+          <div class="arch-box">
+            <div class="arch-step">02 · ROUTER</div>
+            <strong>Pydantic v2 Gate</strong>
+            <p>Strict argument schemas, bounds enforcement, and bounded HTTP retries.</p>
+          </div>
+          <div class="arch-box">
+            <div class="arch-step">03 · APIS</div>
+            <strong>4 Public Bio APIs</strong>
+            <p>ClinicalTrials.gov v2, NCBI PubMed, OpenFDA Drug Labels, and EBI ChEMBL.</p>
+          </div>
+          <div class="arch-box">
+            <div class="arch-step">04 · RAG</div>
+            <strong>SQLite + NumPy DB</strong>
+            <p>Sentence-overlap chunks, 256d cosine + Okapi BM25, RRF fusion, reranking.</p>
+          </div>
+          <div class="arch-box">
+            <div class="arch-step">05 · AUDIT</div>
+            <strong>Citation Verifier</strong>
+            <p>100% verbatim NCT / PMID / ChEMBL audit plus automated pytest evals.</p>
+          </div>
+        </div>
+
+        <h2 class="section-title">Run Locally (Apple Silicon · Zero API Keys)</h2>
+        <pre class="code-block"># 1. Start the local Qwen3-4B MLX server (http://127.0.0.1:8090/v1)
+./scripts/start_local_qwen.sh
+
+# 2. Launch the Streamlit UI (Agent + Hybrid RAG & Vector DB + API Sandbox)
+source .venv/bin/activate
+streamlit run app.py
+
+# 3. Run all 21 offline unit + Hybrid RAG + dataset integrity tests
+pytest evals/test_tools_unit.py evals/test_rag_unit.py evals/test_agent_evals.py -m "not live_llm"</pre>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

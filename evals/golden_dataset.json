@@ -1,0 +1,173 @@
+[
+  {
+    "id": "neuro_01_showcase",
+    "domain": "neuroscience",
+    "question": "What is the current clinical trial landscape, approved safety profile, and recent literature for sodium channel modulators (e.g., cenobamate or Nav1.1/SCN1A targets) in drug-resistant focal epilepsy?",
+    "expected_tools": [
+      "search_clinical_trials",
+      "get_drug_safety_label",
+      "search_pubmed",
+      "search_chembl_target"
+    ],
+    "forbidden_tools": [],
+    "required_facts": ["cenobamate", "epilepsy"],
+    "min_citations": 2
+  },
+  {
+    "id": "neuro_02_trials_only",
+    "domain": "neuroscience",
+    "question": "List active or completed clinical trials testing cenobamate in focal epilepsy, including NCT IDs and phases.",
+    "expected_tools": ["search_clinical_trials"],
+    "forbidden_tools": ["search_chembl_target"],
+    "required_facts": ["NCT", "cenobamate"],
+    "min_citations": 1
+  },
+  {
+    "id": "neuro_03_safety_only",
+    "domain": "neuroscience",
+    "question": "What are the FDA-approved indications, mechanism of action, and key safety warnings (including DRESS or QT shortening) on the cenobamate (Xcopri) drug label?",
+    "expected_tools": ["get_drug_safety_label"],
+    "forbidden_tools": ["search_chembl_target", "search_clinical_trials"],
+    "required_facts": ["cenobamate", "partial-onset"],
+    "min_citations": 0
+  },
+  {
+    "id": "neuro_04_chembl_scn1a",
+    "domain": "neuroscience",
+    "question": "What is the ChEMBL target entry for human SCN1A (Nav1.1), and what known drug mechanisms or IC50/Ki bioactivity data are recorded?",
+    "expected_tools": ["search_chembl_target"],
+    "forbidden_tools": ["search_clinical_trials", "get_drug_safety_label"],
+    "required_facts": ["CHEMBL", "SCN1A"],
+    "min_citations": 1
+  },
+  {
+    "id": "neuro_05_pubmed_dravet",
+    "domain": "neuroscience",
+    "question": "Summarize recent peer-reviewed PubMed studies on SCN1A antisense oligonucleotide therapy (e.g., STK-001 / zorevunersen) in Dravet syndrome.",
+    "expected_tools": ["search_pubmed"],
+    "forbidden_tools": ["get_drug_safety_label"],
+    "required_facts": ["PMID", "Dravet"],
+    "min_citations": 1
+  },
+  {
+    "id": "neuro_06_lecanemab_multi",
+    "domain": "neuroscience",
+    "question": "Compare the FDA boxed warning and safety profile of lecanemab with its ongoing clinical trials in Alzheimer's disease.",
+    "expected_tools": ["get_drug_safety_label", "search_clinical_trials"],
+    "forbidden_tools": ["search_chembl_target"],
+    "required_facts": ["lecanemab", "ARIA"],
+    "min_citations": 1
+  },
+  {
+    "id": "neuro_07_lrrk2_parkinsons",
+    "domain": "neuroscience",
+    "question": "What clinical trials and ChEMBL target bioactivity data exist for LRRK2 inhibitors in Parkinson's disease?",
+    "expected_tools": ["search_clinical_trials", "search_chembl_target"],
+    "forbidden_tools": [],
+    "required_facts": ["LRRK2"],
+    "min_citations": 1
+  },
+  {
+    "id": "neuro_08_cgrp_migraine",
+    "domain": "neuroscience",
+    "question": "What is the FDA label safety profile and mechanism of action for rimegepant in migraine?",
+    "expected_tools": ["get_drug_safety_label"],
+    "forbidden_tools": ["search_chembl_target"],
+    "required_facts": ["rimegepant", "CGRP"],
+    "min_citations": 0
+  },
+  {
+    "id": "neuro_09_sma_pubmed",
+    "domain": "neuroscience",
+    "question": "Find PubMed literature on risdiplam long-term efficacy and safety in spinal muscular atrophy.",
+    "expected_tools": ["search_pubmed"],
+    "forbidden_tools": ["search_chembl_target"],
+    "required_facts": ["PMID", "risdiplam"],
+    "min_citations": 1
+  },
+  {
+    "id": "onco_01_kras_g12c_multi",
+    "domain": "oncology",
+    "question": "Summarize the clinical trial landscape, FDA safety label, and ChEMBL target data for KRAS G12C inhibitors such as sotorasib in non-small cell lung cancer.",
+    "expected_tools": [
+      "search_clinical_trials",
+      "get_drug_safety_label",
+      "search_chembl_target"
+    ],
+    "forbidden_tools": [],
+    "required_facts": ["sotorasib", "KRAS"],
+    "min_citations": 2
+  },
+  {
+    "id": "onco_02_osimertinib_trials",
+    "domain": "oncology",
+    "question": "What clinical trials are evaluating osimertinib in EGFR-mutant non-small cell lung cancer? Include NCT IDs and phases.",
+    "expected_tools": ["search_clinical_trials"],
+    "forbidden_tools": ["search_chembl_target"],
+    "required_facts": ["NCT", "osimertinib"],
+    "min_citations": 1
+  },
+  {
+    "id": "onco_03_osimertinib_safety",
+    "domain": "oncology",
+    "question": "What are the FDA-approved indications and major warnings (such as ILD/pneumonitis or QTc prolongation) on the osimertinib (Tagrisso) label?",
+    "expected_tools": ["get_drug_safety_label"],
+    "forbidden_tools": ["search_clinical_trials", "search_chembl_target"],
+    "required_facts": ["osimertinib", "EGFR"],
+    "min_citations": 0
+  },
+  {
+    "id": "onco_04_egfr_chembl",
+    "domain": "oncology",
+    "question": "Retrieve the human EGFR target in ChEMBL along with representative small-molecule mechanisms and IC50/Ki bioactivity values.",
+    "expected_tools": ["search_chembl_target"],
+    "forbidden_tools": ["search_clinical_trials", "get_drug_safety_label"],
+    "required_facts": ["CHEMBL", "EGFR"],
+    "min_citations": 1
+  },
+  {
+    "id": "onco_05_trastuzumab_deruxtecan",
+    "domain": "oncology",
+    "question": "What boxed warnings appear on the FDA label for fam-trastuzumab deruxtecan-nxki (Enhertu), and what recent PubMed papers discuss its interstitial lung disease risk?",
+    "expected_tools": ["get_drug_safety_label", "search_pubmed"],
+    "forbidden_tools": ["search_chembl_target"],
+    "required_facts": ["PMID", "interstitial lung disease"],
+    "min_citations": 1
+  },
+  {
+    "id": "onco_06_gbm_trials",
+    "domain": "oncology",
+    "question": "Identify clinical trials investigating CAR-T cell therapies in glioblastoma.",
+    "expected_tools": ["search_clinical_trials"],
+    "forbidden_tools": ["get_drug_safety_label", "search_chembl_target"],
+    "required_facts": ["NCT", "glioblastoma"],
+    "min_citations": 1
+  },
+  {
+    "id": "onco_07_parp_chembl",
+    "domain": "oncology",
+    "question": "Find ChEMBL target information and bioactivity data for human PARP1 inhibitors.",
+    "expected_tools": ["search_chembl_target"],
+    "forbidden_tools": ["search_clinical_trials"],
+    "required_facts": ["CHEMBL", "PARP"],
+    "min_citations": 1
+  },
+  {
+    "id": "onco_08_venetoclax_safety",
+    "domain": "oncology",
+    "question": "What are the FDA label warnings regarding tumor lysis syndrome and approved indications for venetoclax?",
+    "expected_tools": ["get_drug_safety_label"],
+    "forbidden_tools": ["search_chembl_target", "search_clinical_trials"],
+    "required_facts": ["venetoclax", "tumor lysis"],
+    "min_citations": 0
+  },
+  {
+    "id": "onco_09_braf_pubmed",
+    "domain": "oncology",
+    "question": "Find recent PubMed articles on mechanisms of acquired resistance to BRAF and MEK inhibitors in melanoma.",
+    "expected_tools": ["search_pubmed"],
+    "forbidden_tools": ["get_drug_safety_label"],
+    "required_facts": ["PMID", "BRAF"],
+    "min_citations": 1
+  }
+]

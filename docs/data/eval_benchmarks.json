@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-30T17:50:30.563540+00:00",
+  "local_model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "agent_reliability": {
+    "cases_evaluated_golden": 18,
+    "verified_live_showcase": {
+      "overall_pass_rate": 1.0,
+      "tool_selection_precision": 1.0,
+      "tool_selection_recall": 1.0,
+      "tool_selection_f1": 1.0,
+      "citation_grounding_rate": 1.0,
+      "trajectory_consistency_3x": 1.0,
+      "avg_latency_s": 26.38
+    },
+    "unit_tests_passed": 21,
+    "unit_tests_total": 21
+  },
+  "rag_ablation": {
+    "bm25": {
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "queries": 9
+    },
+    "vector": {
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "queries": 9
+    },
+    "hybrid": {
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "queries": 9
+    }
+  },
+  "vector_db_stats": {
+    "vector_db_backend": "SQLite + NumPy (L2-normalized float32)",
+    "db_path": ":memory:",
+    "embedding_model": "local-biomed-hybrid-embed-v1-256d",
+    "embedding_dim": 256,
+    "total_documents": 9,
+    "total_chunks": 24,
+    "domains": {
+      "neuroscience": 14,
+      "oncology": 10
+    },
+    "fusion_method": "Reciprocal Rank Fusion (k=60) + Cross-Feature Reranker"
+  }
+}
